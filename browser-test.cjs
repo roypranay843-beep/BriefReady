@@ -5,10 +5,49 @@ const assert=require('node:assert/strict')
  try{
  for(const width of [1280,390]){
  const p=await browser.newPage({viewport:{width,height:850}})
- p.setDefaultTimeout(3500)
- p.on('pageerror',console.error)
+ p.setDefaultTimeout(8000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
  await p.goto(process.env.TEST_URL||require('url').pathToFileURL(require('path').resolve('dist/index.html')).href)
  const click=s=>p.locator(s).first().click()
+ const expected=[
+  ['Website'],
+  ['Build an online store','Include online payments','Add a shopping cart'],
+  ['Website','Include a contact form'],
+  ['Build a mobile app','Include user registration'],
+  ['Design a logo'],
+  ['Build a website','Include five pages','Add a contact form','Include a gallery'],
+  ['Build an online store','Include a product gallery'],
+  ['Website','Include a booking form','Add a gallery']
+ ]
+ for(const [i,raw] of require('./cases.json').entries()){
+  await p.fill('#input',raw)
+  await click('#analyze')
+  const [brief,tasks,qs]=await p.locator('#output textarea').evaluateAll(es=>es.map(e=>e.value))
+  assert.equal(tasks,expected[i].map(x=>'☐ '+x).join('\n'))
+  assert(qs.length&&qs.split('\n').length<=5)
+  const quotes=await p.locator('.quote').allTextContents()
+  for(const q of quotes)assert(raw.includes(q.slice(1,-1)))
+  if(i===0)assert(quotes.includes('“modern”')&&quotes.includes('“quickly”'))
+  if(i===1)assert(brief.includes('₹50,000')&&brief.includes('Friday')&&brief.includes('No login'))
+  if(i===3)assert(!/Monday|Friday/.test(brief)&&qs.includes('milestone'))
+  if(i===4)assert(qs.includes('brochure')&&qs.includes('video')&&qs.includes('file formats'))
+  if(i===5)for(const x of ['WordPress','₹25,000','15 January','provide the content'])assert(brief.includes(x))
+  if(i===6)assert.equal(brief.match(/Exclusion/g).length,3)
+  if(i===7)assert(qs.includes('payments')&&brief.includes('₹30,000')&&qs.match(/date/g).length===1)
+  if([0,1,2,5,7].includes(i)){
+   await click('[data-view=scope]')
+   const buttons=p.locator('#scope article button')
+   assert.equal(await buttons.count(),3)
+   for(let k=0;k<3;k++){
+    await buttons.nth(k).click()
+    assert.equal(await p.locator('#output textarea').nth(1).inputValue(),tasks)
+    const first=(await p.locator('#output textarea').last().inputValue()).split('\n')[0]
+    assert(first.includes(await p.locator('#scope article div').nth(k).textContent()))
+   }
+  }
+  console.log(width,'case',i+1,'passed')
+ }
  await click('#samples button')
  await click('#analyze')
  await click('.quote')
@@ -41,8 +80,11 @@ const assert=require('node:assert/strict')
  await p.screenshot({path:'scope'+width+'.png'})
  await click('[data-view=output]')
  await p.evaluate(()=>{window.copied='';Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})})
- await click('#output button')
- assert.equal(await p.evaluate(()=>window.copied),await p.locator('#output textarea').first().inputValue())
+ for(let i=0;i<3;i++){
+  await p.locator('#output .row button').nth(i).click()
+  assert.equal(await p.evaluate(()=>window.copied),await p.locator('#output textarea').nth(i).inputValue())
+ }
+ assert.deepEqual(errors,[])
  console.log(width,'passed')
  }
  }finally{await browser.close()}

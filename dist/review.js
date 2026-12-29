@@ -36,11 +36,14 @@ function review(raw) {
   let [topic]=matches[0]||[]
   if(negative)topic='Exclusion'
   if(/\b(i|we|client|team|you)\b/i.test(q)&&matches.some(m=>m[0]==='Content'))topic='Content'
-  if(!topic && vague.length && q===vague[0][0])continue
+  // Avoid asking twice when a clause contains nothing beyond its vague qualifiers.
+  const remainder=vague.reduce((s,[word])=>s.replace(word,''),q)
+  if(vague.length&&!remainder.replace(/\b(i|we|need|want|make|it|this|and|to|use|please|very)\b/gi,'').trim())continue
   const uncertain=tentative||!topic||vague.length>0
   // A narrow rule allows an explicit website despite a vague style or timing qualifier.
-  const site=q.match(/^(?:please )?(?:build|create|design|make|develop|i need|we need) (?:me |us )?(?:a |an )?(?:(?:simple|modern|clean|beautiful|basic|professional|sleek|attractive) )*(website|landing page|app|logo|web app|mobile app)(?: quickly| asap| soon)?$/i)
+  const site=q.match(/^(?:please )?(?:build|create|design|make|develop|i need|we need) (?:me |us )?(?:a |an )?(?:(?:simple|modern|clean|beautiful|basic|professional|sleek|attractive) )*(website|landing page|app|logo|web app|mobile app)(?: for (?:my|our|a|the) [a-z]+(?: [a-z]+){0,2})?(?: quickly| asap| soon)?$/i)
   if(site&&!tentative&&!negative&&vague.length){
+   if(seen.has('Deliverable|'+q.toLowerCase()))continue
    add('Deliverable',q,'Confirmed','',true)
    rows.at(-1).summary=site[1][0].toUpperCase()+site[1].slice(1)
   }else{
@@ -54,7 +57,10 @@ function review(raw) {
  }
  const deadlines=rows.filter(r=>r.topic==='Deadline'&&r.state==='Confirmed')
  if(deadlines.length>1)for(const r of deadlines){r.state='Unclear';r.question='Which dates apply to each milestone?'}
- for(const [topic,,question] of topics){
+ const logo=rows.some(r=>r.state==='Confirmed'&&r.topic==='Deliverable'&&/\blogo\b/i.test(r.quote))
+ for(let [topic,,question] of topics){
+  if(logo&&topic==='Scope')question='Which file formats and logo variations do you need?'
+  if(logo&&topic==='Features')continue
   if(!rows.some(r=>r.topic===topic||r.state==='Confirmed'&&topics.find(t=>t[0]===topic)[1].test(r.quote)&&r.topic!=='Exclusion'))add(topic,'','Missing',question)
  }
  const positive=rows.filter(r=>r.state==='Confirmed'&&r.task).map(r=>r.quote).join(' ')
@@ -68,9 +74,9 @@ function review(raw) {
 function draft(rows,extra=''){
  const confirmed=rows.filter(r=>r.state==='Confirmed'),open=rows.filter(r=>r.state!=='Confirmed')
  const priority=['Deliverable','Deadline','Scope','Form destination','Payment method','Meaning','Content','Features','Approval','Constraints','Page structure']
- const rank=r=>priority.includes(r.topic)?priority.indexOf(r.topic):2
+ const rank=r=>r.topic==='Features'&&r.state==='Unclear'?1:priority.includes(r.topic)?priority.indexOf(r.topic):2
  open.sort((a,b)=>rank(a)-rank(b))
- const questions=[...new Set([extra,...open.map(r=>r.question||'Could you confirm “'+r.quote+'”?')].filter(Boolean))].slice(0,5)
+ const questions=[...new Set([extra,...open.filter(r=>!extra||!scenarios[r.topic]).map(r=>r.question||'Could you confirm “'+r.quote+'”?')].filter(Boolean))].slice(0,5)
  return [confirmed.map(r=>r.topic+' — '+(r.summary||r.quote)).join('\n')+(open.length?'\n\nTo be confirmed: '+[...new Set(open.map(r=>r.topic))].join(', '):''),confirmed.filter(r=>r.task).map(r=>'☐ '+(r.summary||r.quote)).join('\n')||'To be confirmed',questions.map((q,i)=>(i+1)+'. '+q).join('\n')].map(x=>x.trim())
 }
 if(typeof module!=='undefined')module.exports={review,draft,scenarios}
