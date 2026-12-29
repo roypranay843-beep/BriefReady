@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefReady · Client review</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="bar"><strong><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#176457"/><path d="M10 12h16M10 18h8m-8 6h5m4-2 3 3 6-8" stroke="white" stroke-width="2.4" fill="none"/></svg>BriefReady</strong><div>Team AI star</div><button id="reset">New review</button></div></header>
+<main>
+<div class="intro"><small>PROJECT INTAKE</small><h1>What did the client ask for?</h1><p>Turn a message into a brief you can check, edit and share.</p></div>
+<div class="grid">
+<section class="source"><h2>Client request</h2><p id="hint">Paste one message or try an example.</p>
+<div id="samples"><button>Website</button><button>Shop</button><button>Brand design</button></div>
+<textarea id="input" aria-label="Original client request" maxlength="6000" placeholder="Paste the client’s email or chat here…" spellcheck="false"></textarea>
+<div class="bar"><span id="count"></span><button class="primary" id="analyze">Review request</button></div>
+<p class="local">Local English review. Your text stays in this tab.</p>
+</section>
+<section id="panel"><div id="empty">
+<svg width="165" height="148" viewBox="0 0 165 148" aria-hidden="true"><circle cx="82" cy="73" r="71" fill="#e6f2ed"/><rect x="32" y="28" width="86" height="101" rx="9" fill="#bcded2" transform="rotate(-12 75 78)"/><rect x="49" y="16" width="86" height="111" rx="9" stroke="#176457" stroke-width="2" fill="white"/><path d="M68 38h46M68 50h28M88 72h28M88 94h28" stroke="#8bafa6" stroke-width="4" stroke-linecap="round"/><path d="M65 70l5 6 10-12M65 91l5 6 10-12" stroke="#176457" stroke-width="3" fill="none"/><circle cx="128" cy="113" r="21" fill="#ffdc91"/><text x="121" y="121" font-size="24" fill="#653e12">?</text></svg>
+<h2>Your review will appear here</h2><p>Check the client’s exact words, explore an open decision and copy your draft.</p></div>
+<div id="result" hidden>
+<nav><button data-view="findings">Evidence</button><button data-view="scope">Simulator</button><button data-view="output">Draft & copy</button></nav>
+<div id="findings"></div><div id="scope" hidden></div><div id="output" hidden></div></div>
+</section></div>
+<footer>BriefReady checks common English phrases and can miss context. Review every line before sharing.</footer>
+</main><div id="notice" role="status"></div>
+<script src="classifier.js"></script><script src="review.js"></script><script src="app.js"></script></html>
