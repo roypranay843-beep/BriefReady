@@ -22,4 +22,4 @@ Run **node test.cjs** for the 20 fixed English cases and invariants. Optional br
 ## Limits and credits
 Compound clauses and negation can confuse the rules. Unfamiliar requests need manual review. A quote can be accurate even when its interpretation is wrong. Three scenario families are available. Text does not survive a reload.
 
-The project follows the organizer’s BriefReady brief and AI star’s Round 1 plan. The website sample expands the organizer’s example. ChatGPT and Codex assisted with planning and generated the implementation, tests and documentation. The team must verify and report its own contributions separately. No field testing or time savings claimed.
+The project follows the organizer’s BriefReady brief and AI star’s Round 1 plan. The website sample expands the organizer’s example. Our team used AI tools to assist with development, testing and documentation. The team must verify and report its own contributions separately. No field testing or time savings claimed.
